@@ -168,14 +168,16 @@ export function claudeCommand(env: NodeJS.ProcessEnv = process.env, exists: (fil
  * - un outil Artifact déclaré dans `allowedTools` (nom exact) pose `CLAUDE_CODE_ARTIFACT=1`. En `claude -p`, ces
  *   outils sont coupés par défaut (« sdk_default_off », vu dans claude 2.1.318 le 20 novembre 2026) :
  *   `--allowedTools` autorise un outil, il ne l'allume pas. brief-etat en PANNE « ArtifactData introuvable » depuis
- *   le 9 novembre 2026, alors que le run du 15 octobre (claude 2.1.278) l'avait.
+ *   le 9 novembre 2026, alors que le run du 15 octobre (claude 2.1.278) l'avait. Depuis claude 2.1.335, ces outils
+ *   sont ceux du serveur MCP `claude-artifacts`, et la règle `Artifact` n'en couvre plus qu'une partie (#254) : une
+ *   règle `mcp__claude-artifacts__<outil>` allume aussi le serveur.
  */
 export function claudeEnv(action: Pick<ClaudeSnapshot, 'mcp' | 'allowedTools'>, base: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const env = { ...base };
   if (action.mcp === 'claudeai') delete env.CLAUDE_CODE_OAUTH_TOKEN;
   else env.ENABLE_CLAUDEAI_MCP_SERVERS = 'false';
   const declared: unknown = action.allowedTools;
-  if (Array.isArray(declared) && declared.some((tool) => ARTIFACT_TOOLS.includes(tool))) env.CLAUDE_CODE_ARTIFACT = '1';
+  if (Array.isArray(declared) && declared.some(isArtifactRule)) env.CLAUDE_CODE_ARTIFACT = '1';
   return env;
 }
 
@@ -195,6 +197,15 @@ export function isDebugFileArg(file: string): boolean {
 
 /** Outils du compte claude.ai que claude n'expose en `-p` que sur `CLAUDE_CODE_ARTIFACT=1`. */
 const ARTIFACT_TOOLS: readonly unknown[] = ['Artifact', 'ArtifactData', 'ArtifactComments'];
+
+/** Préfixe des outils du serveur MCP `claude-artifacts` (claude 2.1.335, #254). */
+const ARTIFACT_MCP_PREFIX = 'mcp__claude-artifacts__';
+
+/** Règle qui demande le serveur d'artefacts : un ancien nom exact, ou un outil du serveur nommé en entier. */
+function isArtifactRule(tool: unknown): boolean {
+  if (ARTIFACT_TOOLS.includes(tool)) return true;
+  return typeof tool === 'string' && tool.startsWith(ARTIFACT_MCP_PREFIX) && tool.length > ARTIFACT_MCP_PREFIX.length;
+}
 
 /**
  * Arguments de claude : rien d'autre que le format, le modèle, l'isolement (ADR-0019), la reprise d'une suite, le

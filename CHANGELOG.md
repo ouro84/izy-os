@@ -10,6 +10,16 @@ Une entrée par livraison (PR fusionnée qui change le comportement), la plus r�
 
 Le journal commence avec la porte « mise à jour » (#50).
 
+## 2026-12-14 (#255)
+
+Les runs qui lisent ou créent un artefact claude.ai ne sont plus refusés faute de permission, à condition que l'action déclare ses outils par leur nom.
+
+### Changements
+
+- Depuis claude 2.1.335, les outils d'artefact sont ceux du serveur `claude-artifacts` (`mcp__claude-artifacts__read_file`, `create_from_type`, `db_list`…). Les anciennes règles `Artifact` et `ArtifactData` n'en couvrent plus qu'une partie. Le runner allume maintenant le serveur dès qu'une action déclare un de ces outils par son nom, et plus seulement sur `Artifact`, `ArtifactData` ou `ArtifactComments`.
+- `cloud-rapatrier` déclare `mcp__claude-artifacts__db_list` en plus d'`ArtifactData`.
+- Un fournisseur dont une action lit, crée ou publie un artefact déclare chaque outil qu'elle appelle. Tant que le poste n'a pas cette version, il garde aussi `Artifact` ou `ArtifactData`, qui allument le serveur.
+
 ## 2026-12-11 (#253)
 
 Dans l'agenda de l'Accueil, une réunion préparée ouvre son fichier d'une icône, et deux réunions le même jour ne partagent plus leur support.
