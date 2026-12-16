@@ -94,6 +94,11 @@ describe('claudeArgs', () => {
     assert.equal(claudeEnv({ mcp: 'claudeai', allowedTools: ['Artifact', 'Read'] }, base).CLAUDE_CODE_ARTIFACT, '1');
     assert.equal(claudeEnv({ mcp: undefined, allowedTools: ['ArtifactComments'] }, base).CLAUDE_CODE_ARTIFACT, '1');
     assert.equal(claudeEnv({ mcp: undefined, allowedTools: ['Bash(ArtifactData *)'] }, base).CLAUDE_CODE_ARTIFACT, undefined, 'nom exact seulement');
+    // Depuis claude 2.1.335, les outils sont ceux du serveur claude-artifacts (#254) : leur nom l'allume aussi.
+    assert.equal(claudeEnv({ mcp: 'claudeai', allowedTools: ['mcp__claude-artifacts__read_file'] }, base).CLAUDE_CODE_ARTIFACT, '1');
+    assert.equal(claudeEnv({ mcp: 'claudeai', allowedTools: ['mcp__claude-artifacts__'] }, base).CLAUDE_CODE_ARTIFACT, undefined, 'préfixe sans outil');
+    assert.equal(claudeEnv({ mcp: 'claudeai', allowedTools: ['Bash(mcp__claude-artifacts__read_file)'] }, base).CLAUDE_CODE_ARTIFACT, undefined, 'au début de la règle seulement');
+    assert.equal(claudeEnv({ mcp: 'claudeai', allowedTools: ['mcp__claude_ai_Notion__notion-fetch'] }, base).CLAUDE_CODE_ARTIFACT, undefined);
     assert.equal(claudeEnv({ mcp: undefined, allowedTools: 'ArtifactData' as unknown as string[] }, base).CLAUDE_CODE_ARTIFACT, undefined, 'instantané invalide : rien');
   });
 

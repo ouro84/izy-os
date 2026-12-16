@@ -73,7 +73,7 @@ Détail dans `docs/pieges.md`, une section par piège : la lire avant de toucher
 - OneDrive : `node_modules` de la production en jonction hors OneDrive ; un `npm install` dedans bloque la synchro.
 - Démarrage de `claude` lent : verrou sur `~\.claude.json`, runs sans hooks, ni `--bare` ni `--safe-mode`.
 - `CLAUDE_CODE_OAUTH_TOKEN` : ni connecteurs ni plugins ; retiré pour `mcp: claudeai`.
-- Outils Artifact : coupés en `claude -p`, `CLAUDE_CODE_ARTIFACT=1`.
+- Outils Artifact : coupés en `claude -p`, `CLAUDE_CODE_ARTIFACT=1` ; depuis 2.1.335, serveur `claude-artifacts`, chaque outil déclaré par son nom.
 - Écriture sur claude.ai en `claude -p` : approbation impossible ; le poste ne fait que lire, une routine se crée en session.
 - `args` d'un `.ps1` : par position.
 

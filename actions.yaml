@@ -61,8 +61,11 @@ actions:
     model: haiku
     mcp: claudeai
     fournit: depots
+    # Depuis claude 2.1.335, « ArtifactData list » est l'outil db_list du serveur claude-artifacts : déclaré par son
+    # nom pour ne plus dépendre de ce que couvre l'ancienne règle (#254).
     allowedTools:
       - ArtifactData
+      - mcp__claude-artifacts__db_list
       - RemoteTrigger
     timeout: 5m
     prompt_file: prompts/cloud-rapatrier.md
